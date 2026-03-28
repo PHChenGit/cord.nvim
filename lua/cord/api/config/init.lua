@@ -104,6 +104,7 @@ local logger = require 'cord.api.log'
 
 ---@class CordAdvancedDiscordConfig
 ---@field pipe_paths? string[] Custom IPC pipe paths to use when connecting to Discord
+---@field wsl_bridge? boolean Whether to automatically set up WSL2 IPC bridge (default: true)
 ---@field reconnect? CordAdvancedDiscordReconnectConfig Reconnection settings
 ---@field sync? CordAdvancedSyncConfig Synchronization settings
 
@@ -225,6 +226,7 @@ local defaults = {
     },
     discord = {
       pipe_paths = nil,
+      wsl_bridge = true,
       reconnect = {
         enabled = false,
         interval = 5000,
@@ -431,6 +433,7 @@ local rules = {
     ['advanced.server.timeout'] = { 'number' },
     ['advanced.discord'] = { 'table' },
     ['advanced.discord.pipe_paths'] = { 'table' },
+    ['advanced.discord.wsl_bridge'] = { 'boolean' },
     ['advanced.discord.reconnect'] = { 'table' },
     ['advanced.discord.reconnect.enabled'] = { 'boolean' },
     ['advanced.discord.reconnect.interval'] = { 'number' },
@@ -599,6 +602,25 @@ M.check = function()
     ok '`curl` is installed'
   else
     warn '`curl` is not installed or not in PATH'
+  end
+
+  if wsl_info then
+    if vim.fn.executable 'socat' == 1 then
+      ok '`socat` is installed'
+    else
+      warn '`socat` is not installed. Required for WSL2 Discord IPC bridge. Install with: sudo apt install socat'
+    end
+    if vim.fn.executable 'npiperelay.exe' == 1 then
+      ok '`npiperelay.exe` is available'
+    else
+      warn '`npiperelay.exe` not found in PATH. Download from: https://github.com/jstarks/npiperelay/releases'
+    end
+    local wsl = require 'cord.core.wsl'
+    if wsl.is_bridge_running() then
+      ok 'WSL2 Discord IPC bridge is running'
+    else
+      info 'WSL2 Discord IPC bridge is not running'
+    end
   end
 
   local results = M.validate(require('cord').user_config)

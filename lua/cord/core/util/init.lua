@@ -38,6 +38,7 @@ function M.get_os()
   M.os = {
     name = os_name,
     arch = os_arch,
+    wsl = os.getenv('WSL_DISTRO_NAME') ~= nil,
   }
 
   return M.os
