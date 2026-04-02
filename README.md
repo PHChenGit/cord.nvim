@@ -49,6 +49,44 @@
 > **cord.nvim** will automatically load with defaults; calling `setup()` is optional.
 > The default configuration is found [here](https://github.com/vyfor/cord.nvim/wiki/Configuration#%EF%B8%8F-default-configuration).
 
+> [!NOTE]
+> To support WSL2 detection need these packages.
+> 
+<details>
+  <summary><strong>WSL2 requirements</strong></summary>
+
+This branch (`wsl`) includes automatic bridge support for running Neovim inside WSL with Discord on Windows. The plugin automatically spawns a `socat` + `npiperelay` bridge — no shell alias needed.
+
+### Prerequisites
+
+1. **Install `socat`** in WSL:
+   ```bash
+   sudo apt install socat
+   ```
+
+2. **Install `npiperelay.exe`**:
+   ```bash
+   # Download the latest release
+   curl -L -o /tmp/npiperelay.zip https://github.com/jstarks/npiperelay/releases/download/v0.1.0/npiperelay_windows_amd64.zip
+
+   # Extract and install
+   unzip -o /tmp/npiperelay.zip -d /tmp/npiperelay
+   sudo cp /tmp/npiperelay/npiperelay.exe /usr/local/bin/
+   sudo chmod +x /usr/local/bin/npiperelay.exe
+   ```
+
+3. **Fix cord server binary permissions** (if `:Cord status` shows disconnected):
+   ```bash
+   chmod +x ~/.local/share/nvim/cord/bin/cord
+   ```
+
+#### Verification
+
+1. Make sure Discord is running on Windows
+2. Open Neovim in WSL
+3. Run `:Cord status` — it should show **connected**
+</details>
+
 <details>
 <summary><strong>lazy.nvim</strong></summary>
 
